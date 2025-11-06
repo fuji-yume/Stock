@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>株価変動シミュレーター</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body { font-family: sans-serif; text-align: center; margin-top: 30px; }
+  table { margin: 0 auto; border-collapse: collapse; }
+  th, td { border: 1px solid #555; padding: 8px 16px; }
+  button { margin: 10px; padding: 8px 16px; }
+  canvas { max-width: 600px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<h2>株価変動シミュレーター（10年単位）</h2>
+<p id="year">経過年数：0年</p>
+<table>
+  <thead>
+    <tr><th>企業</th><th>株価（基準100）</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A社（ハイリスク）</td><td id="A">100</td></tr>
+    <tr><td>B社（中リスク）</td><td id="B">100</td></tr>
+    <tr><td>C社（ローリスク）</td><td id="C">100</td></tr>
+  </tbody>
+</table>
+
+<button onclick="advanceYears(10)">10年進める</button>
+<button onclick="resetPrices()">リセット</button>
+
+<canvas id="chart"></canvas>
+
+<script>
+let prices = { A: 100, B: 100, C: 100 };
+let year = 0;
+let years = [0];
+let dataA = [100];
+let dataB = [100];
+let dataC = [100];
+
+const ctx = document.getElementById('chart');
+const chart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [
+      { label: 'A社', data: dataA, borderColor: 'red', fill: false },
+      { label: 'B社', data: dataB, borderColor: 'blue', fill: false },
+      { label: 'C社', data: dataC, borderColor: 'green', fill: false }
+    ]
+  },
+  options: {
+    responsive: true,
+    scales: {
+      y: { title: { display: true, text: '株価（基準100）' } },
+      x: { title: { display: true, text: '経過年数' } }
+    }
+  }
+});
+
+function simulateOneYear() {
+  // A社: 平均+6%、変動±10%
+  prices.A *= 1.06 * (1 + (Math.random() * 0.2 - 0.1));
+  // B社: 平均+5%、変動±7%
+  prices.B *= 1.05 * (1 + (Math.random() * 0.14 - 0.07));
+  // C社: 平均+3%、変動±3%
+  prices.C *= 1.03 * (1 + (Math.random() * 0.06 - 0.03));
+
+  year++;
+  years.push(year);
+  dataA.push(prices.A);
+  dataB.push(prices.B);
+  dataC.push(prices.C);
+}
+
+function advanceYears(n) {
+  for (let i = 0; i < n; i++) simulateOneYear();
+
+  document.getElementById('A').textContent = prices.A.toFixed(2);
+  document.getElementById('B').textContent = prices.B.toFixed(2);
+  document.getElementById('C').textContent = prices.C.toFixed(2);
+  document.getElementById('year').textContent = `経過年数：${year}年`;
+
+  chart.update();
+}
+
+function resetPrices() {
+  prices = { A: 100, B: 100, C: 100 };
+  year = 0;
+  years.length = 1; years[0] = 0;
+  dataA.length = 1; dataA[0] = 100;
+  dataB.length = 1; dataB[0] = 100;
+  dataC.length = 1; dataC[0] = 100;
+
+  document.getElementById('A').textContent = 100;
+  document.getElementById('B').textContent = 100;
+  document.getElementById('C').textContent = 100;
+  document.getElementById('year').textContent = "経過年数：0年";
+
+  chart.update();
+}
+</script>
+</body>
+</html>
